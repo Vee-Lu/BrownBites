@@ -1,530 +1,121 @@
-# BrownBites
-
-A full-stack nutrition tracking application built around Brown University's dining system.
+# BrownBites: Product Spec
 
-BrownBites allows users to browse Brown dining menus, view nutritional information, log meals, track calories and macronutrients, and set personalized nutrition goals.
+BrownBites is a nutrition tracker for Brown University students, inspired by Lose It. Students browse Brown dining menus, log what they ate, and see calories and nutrients against their goals. Later versions add accounts, history views, and AI recommendations.
 
-Future versions will include food recommendations and AI-powered natural-language search based on nutrition goals and dietary preferences.
+It is a portfolio and learning project. The core tracking experience comes before advanced features.
 
----
+## MVP goal
 
-## Features
+One person can log what they ate from real Brown menus on any date and see their totals against their goals.
 
-### MVP
+## MVP scope
 
-* User registration and authentication
-* Brown dining hall browsing
-* Dining menu browsing
-* Food nutritional information
-* Food search and filtering
-* Meal logging
-* Serving adjustments
-* Daily calorie tracking
-* Daily macronutrient tracking
-* Nutrition goals
-* Visual nutrition dashboard
-* Nutrition history
+In scope:
 
-### Future
+- Three main pages: **Dashboard**, **Meal Log**, **Dining**. Supporting pages: **Add Food**, **Food Details**, **Goals**.
+- Meal entries: add, edit, delete. Fractional servings (e.g. 0.5, 1.25).
+- A nutrition snapshot saved with each entry, so past logs stay accurate when menu data changes.
+- Any past date can be viewed and logged; the selected date is shared by Dashboard, Meal Log, and Dining.
+- Custom foods entered by hand.
+- Food search across Brown dining foods and custom foods.
+- Calories, protein, carbohydrates, fat, and fiber. Missing values show as "—", never 0.
+- Goals for calories and those four nutrients, with history (each day is measured against the goal active that day).
+- Allergen and dietary labels (including halal and kosher) **only where Brown Dining publishes them**. Scope confirmed after the Brown site investigation (roadmap 2b).
+- Brown menu ingestion, run daily (on the developer's Mac until deployment).
+- A single built-in user. Every personal row still has a `user_id`, so accounts can be added later without a schema rewrite.
 
-* Brown dining data ingestion
-* Personalized food recommendations
-* Natural-language food search
-* AI-powered meal recommendations
-* AI nutrition summaries
-* Favorite meals
-* Custom meals
-* Advanced nutrition analytics
+After the MVP:
 
----
+- Deployment with a read-only **demo mode** (Phase 8).
+- User accounts and authentication.
+- Recently logged foods and favorites.
+- Nutrition trends and analytics.
+- Weight tracking.
+- Personalized AI recommendations (the LLM never queries or writes the database directly, and is never the source of nutrition facts).
+- Gram-based portions, extra nutrients beyond what Brown publishes.
 
-## Tech Stack
+## Pages
 
-### Frontend
+Mockups: `docs/design/`. (The "Ask ChatGPT" bar in `meal-log.png` is a screenshot artifact, not part of the design.)
 
-* React
-* TypeScript
-* Vite
-* Tailwind CSS
+### Navigation
 
-### Backend
+- Mobile: bottom tabs for Dashboard, Meal Log, Dining. Desktop: the same tabs in a top bar.
+- Add Food, Food Details, and Goals open without tabs and have a back arrow.
+- Goals opens from the gear icon on the Dashboard.
 
-* Node.js
-* Express
-* TypeScript
+### Shared date
 
-### Database
+- One selected date, stored in the URL (`?date=YYYY-MM-DD`), shared by Dashboard, Meal Log, and Dining. Refresh, back, and shared links keep the date.
+- Previous/next arrows, a calendar picker, and a Today shortcut.
+- The log cannot move to future dates. Dining can, to preview upcoming menus.
+- "Today" is the user's local date, decided by the browser.
 
-* PostgreSQL
-* `pg`
-* Raw PostgreSQL SQL
+### Dashboard
 
-### Development
+Answers one question: how am I doing with my nutrition goals today?
 
-* Git
-* GitHub
-* Cursor
-* Notion
+- Date navigation.
+- Summary card: calories consumed vs budget with a progress bar, consumed and remaining.
+- Progress bars for protein, carbohydrates, fat, fiber.
+- Quick Add Food button → Add Food, for the selected date, meal guessed from the time of day.
+- No goals set: show totals without progress bars and link to Goals.
+- If any entry that day has unknown values, show a small "some values unavailable" note.
 
-### AI
+### Meal Log
 
-* LLM API
+- Four fixed sections: Breakfast, Lunch, Dinner, Snacks.
+- Minimized view: each section with its calorie total. Maximized view: each food with servings and calories.
+- Each section can be expanded or collapsed.
+- ⊕ on a section → Add Food for that meal and date.
+- Tapping a logged food opens Food Details in edit mode (Save, Remove). No swipe gestures.
+- Daily total at the bottom.
 
----
+### Dining
 
-## Architecture
+- List of Brown dining locations, with search.
+- Selecting a location shows its menus for the selected date, with meal-type pills taken from what Brown actually serves (Breakfast, Brunch, Lunch, Dinner, and others).
+- Foods show name, serving size, and calories. ⊕ → Food Details with the menu's date and meal.
+- Past dates stay browsable so forgotten meals can be logged.
+- Clear message when no menu is posted.
 
-BrownBites uses a layered full-stack architecture:
+### Add Food
 
-```text
-                    BrownBites
-                         |
-          +--------------+--------------+
-          |                             |
-          v                             v
-     React Frontend                Express API
-                                        |
-                                        v
-                                     Routes
-                                        |
-                                        v
-                                   Controllers
-                                        |
-                                        v
-                                    Services
-                                        |
-                                        v
-                                  Repositories
-                                        |
-                                        v
-                                   PostgreSQL
-```
-
-### Frontend
-
-The React frontend is responsible for:
-
-* User interface
-* User interaction
-* Forms
-* Navigation
-* Displaying application data
-* Communicating with the backend API
-
-### Routes
-
-Routes define the application's HTTP endpoints and map requests to controllers.
-
-### Controllers
-
-Controllers handle HTTP requests and responses.
-
-### Services
-
-Services contain application and business logic.
-
-### Repositories
-
-Repositories handle database access and PostgreSQL queries.
-
-### PostgreSQL
-
-PostgreSQL provides persistent storage for users, menus, foods, meals, nutrition goals, and related data.
-
----
-
-## Database
+- "Adding to <Meal> · <Date>" line.
+- Search box (dining foods and custom foods).
+- Browse dining halls → Dining.
+- Custom food → a form for name, serving size, and nutrients (each optional).
+- Recently logged and Favorites are post-MVP and are not shown in the MVP.
 
-The initial database consists of these core entities:
-
-```text
-users
-user_goals
-dining_locations
-menus
-food_items
-menu_items
-meals
-meal_items
-```
-
-Relationships:
+### Food Details
 
-```text
-users
-  |
-  +---- user_goals
-  |
-  +---- meals
-            |
-            +---- meal_items ---- food_items
-                                      ^
-                                      |
-                                 menu_items
-                                      ^
-                                      |
-                                    menus
-                                      ^
-                                      |
-                              dining_locations
-```
+- Location, name, serving size, nutrition per the chosen servings.
+- Servings stepper in steps of 0.5; tap the number to type any value (e.g. 1.25).
+- Meal category select and the date being logged.
+- "Add to <Meal>" in add mode; "Save" and "Remove" in edit mode.
+- After saving, return to the page the flow started from with a short confirmation.
 
-For more information, see:
+### Goals
 
-```text
-docs/PROJECT_SPEC.md
-```
+- Optional fields: calories, protein, carbohydrates, fat, fiber. Blank means "not tracked", not zero.
+- Saving creates the goal effective from today; saving again the same day replaces that day's goal.
 
----
+## Ways to log a food
 
-## Project Structure
+All three end at Food Details.
 
-```text
-BrownBites/
-│
-├── client/                 # React frontend
-│   └── src/
-│
-├── server/                 # Express backend
-│   └── src/
-│       ├── routes/
-│       ├── controllers/
-│       ├── services/
-│       ├── repositories/
-│       ├── middleware/
-│       ├── types/
-│       └── utils/
-│
-├── database/               # PostgreSQL schema, migrations, and seeds
-│   ├── migrations/
-│   └── seeds/
-│
-├── docs/                   # Project documentation
-│   └── PROJECT_SPEC.md
-│
-├── .env.example            # Example environment variables
-├── .gitignore
-├── README.md
-└── package.json
-```
+1. Dashboard → Quick Add → Add Food → Food Details.
+2. Meal Log → ⊕ on a meal → Add Food (meal and date preset) → Food Details.
+3. Dining → ⊕ on a food → Food Details (menu's date and meal type preset).
 
----
+## Meal mapping
 
-## Prerequisites
+- A logged entry's meal (`meal_slot`) is chosen by the user and is one of breakfast, lunch, dinner, snack.
+- Brown's menu meal types are separate. Logging from a Brunch menu defaults to Lunch; the user can change it.
+- The same food can be logged in any meal, any number of times.
 
-Before running BrownBites locally, install:
+## Data rules
 
-* Node.js
-* npm
-* PostgreSQL
-* Git
-
-Check your installations:
-
-```bash
-node --version
-npm --version
-psql --version
-git --version
-```
-
----
-
-## Getting Started
-
-### 1. Clone the repository
-
-```bash
-git clone <repository-url>
-cd BrownBites
-```
-
-### 2. Install dependencies
-
-Install the frontend dependencies:
-
-```bash
-cd client
-npm install
-```
-
-Install the backend dependencies:
-
-```bash
-cd ../server
-npm install
-```
-
-### 3. Configure environment variables
-
-Create environment files based on the provided examples.
-
-Do not commit real secrets or passwords to Git.
-
----
-
-## Running the Frontend
-
-From the `client` directory:
-
-```bash
-npm run dev
-```
-
-The Vite development server will provide a local URL, typically:
-
-```text
-http://localhost:5173
-```
-
----
-
-## Running the Backend
-
-From the `server` directory:
-
-```bash
-npm run dev
-```
-
-The Express API will run on the configured backend port.
-
----
-
-## API
-
-The API uses versioned REST-style endpoints.
-
-Example:
-
-```text
-/api/v1/health
-```
-
-Future endpoints will include:
-
-```text
-/api/v1/auth
-/api/v1/dining-locations
-/api/v1/menus
-/api/v1/foods
-/api/v1/meals
-/api/v1/nutrition
-/api/v1/goals
-```
-
----
-
-## Development Roadmap
-
-### Phase 1 — Foundation
-
-* Project setup
-* React frontend
-* Express backend
-* TypeScript
-* Tailwind
-* Environment configuration
-* Health-check endpoint
-
-### Phase 2 — Database
-
-* PostgreSQL setup
-* Database schema
-* Migrations
-* Seed data
-* SQL queries
-* Database relationships
-
-### Phase 3 — Backend
-
-* API routes
-* Controllers
-* Services
-* Repositories
-* PostgreSQL integration
-* Food APIs
-* Menu APIs
-* Meal APIs
-* Nutrition APIs
-
-### Phase 4 — Frontend
-
-* Application layout
-* Navigation
-* Dashboard
-* Dining menu
-* Food details
-* Meal logging
-* Nutrition goals
-
-### Phase 5 — Authentication
-
-* Registration
-* Login
-* Logout
-* Password hashing
-* Protected routes
-* User-specific data
-
-### Phase 6 — Brown Dining Data
-
-* Retrieve Brown dining data
-* Parse menu data
-* Normalize data
-* Store data in PostgreSQL
-* Update menus
-
-### Phase 7 — Search and Recommendations
-
-* Food search
-* Nutrition filtering
-* Dietary filtering
-* Recommendation algorithm
-
-### Phase 8 — AI
-
-* Natural-language search
-* AI food recommendations
-* AI meal recommendations
-* AI nutrition summaries
-
-### Phase 9 — Testing and Deployment
-
-* Unit testing
-* API testing
-* Frontend testing
-* Error handling
-* Security review
-* Performance improvements
-* Deployment
-* Documentation
-
----
-
-## AI Architecture
-
-AI functionality will be added after the core application and recommendation engine are working.
-
-The planned architecture is:
-
-```text
-User Request
-     |
-     v
-Backend
-     |
-     +-- User Goals
-     +-- Remaining Nutrition
-     +-- Dietary Preferences
-     +-- Current Menu
-     |
-     v
-Structured Requirements
-     |
-     v
-PostgreSQL Query
-     |
-     v
-Candidate Foods / Meals
-     |
-     v
-Recommendation Logic
-     |
-     v
-LLM
-     |
-     v
-Natural-Language Response
-```
-
-The LLM should not be the source of truth for Brown dining nutrition information.
-
-Actual food and nutrition data should come from the application's database.
-
----
-
-## Engineering Principles
-
-BrownBites is being built as a learning and portfolio project with an emphasis on understanding the underlying technologies.
-
-### Backend
-
-Follow:
-
-```text
-Route
-  ↓
-Controller
-  ↓
-Service
-  ↓
-Repository
-  ↓
-Database
-```
-
-### Database
-
-* Use PostgreSQL
-* Use raw SQL
-* Use foreign keys
-* Use constraints
-* Use parameterized queries
-* Avoid unnecessary data duplication
-* Add indexes when appropriate
-
-### Code Quality
-
-* Use TypeScript
-* Keep functions focused
-* Avoid unnecessary abstraction
-* Keep business logic out of controllers
-* Keep SQL/database logic out of the frontend
-* Validate user input
-* Handle errors explicitly
-* Document important architectural decisions
-
----
-
-## Development Philosophy
-
-BrownBites will be developed incrementally.
-
-The project will not attempt to implement every feature at once.
-
-The initial goal is:
-
-```text
-Foundation
-    ↓
-Database
-    ↓
-Backend
-    ↓
-Frontend
-    ↓
-Authentication
-    ↓
-Nutrition
-    ↓
-Brown Data
-    ↓
-Recommendations
-    ↓
-AI
-```
-
-Each stage should be working and understood before moving to the next stage.
-
----
-
-## Documentation
-
-Project requirements and architecture are documented in:
-
-```text
-docs/PROJECT_SPEC.md
-```
-
-This document serves as the primary source of truth for the application's intended functionality and architecture.
+- Nutrition comes only from Brown Dining or from the user's custom foods. Never estimate or invent missing values.
+- Allergen and dietary labels appear only when Brown publishes them; missing means "not labelled", never "safe".
+- Show a footer note that nutrition data comes from Brown Dining and is not medical advice.
