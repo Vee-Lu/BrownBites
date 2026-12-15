@@ -1,46 +1,138 @@
-# BrownBites Architecture
+# BrownBites: Architecture
 
-## Frontend
+## Overview
 
-React + TypeScript + Vite + Tailwind CSS
+```
+React SPA (client/)  ──HTTP/JSON──▶  Express API (server/)  ──pg──▶  PostgreSQL
+                                          ▲
+                     npm run ingest ──────┘  (CLI, same repositories)
+```
 
-## Backend
+## Frontend (client/)
 
-Node.js + Express + TypeScript
+React 19, TypeScript, Vite, Tailwind CSS v4.
+
+| Concern | Choice |
+| --- | --- |
+| Routing | `react-router` (declarative mode) |
+| Server data | TanStack Query; all query keys in `src/lib/queryKeys.ts` |
+| HTTP | `src/services/apiClient.ts` (existing); add post/patch/delete |
+| Selected date | `?date=YYYY-MM-DD` in the URL via `useSelectedDate()` |
+| Dates | `"YYYY-MM-DD"` strings only; helpers in `src/lib/dates.ts` |
+| Tests | Vitest for helpers |
+| Theme | Brown palette tokens in `src/index.css` |
+
+Routes:
+
+```
+/                 Dashboard              ?date=
+/log              Meal Log               ?date=
+/dining           Dining                 ?date=&location=&meal=
+/add              Add Food               ?date=&meal=
+/foods/new        Custom food form       ?date=&meal=
+/foods/:foodId    Food Details (add)     ?date=&meal=&menu=
+/entries/:id      Food Details (edit)
+/goals            Goals
+```
+
+Dashboard, Meal Log, and Dining render inside `AppLayout` (header + nav). The others render without tabs.
+
+Folder layout:
+
+```
+src/
+  app/            router, AppLayout, nav
+  pages/          one thin file per route
+  features/
+    dashboard/ meal-log/ dining/ foods/ goals/
+                  each: components, hooks, API calls
+  components/ui/  ProgressBar, DateNavigator, Card, StatusMessage…
+  lib/            dates.ts, nutrition.ts, queryKeys.ts
+  services/       apiClient.ts
+  types/
+```
+
+Existing code to reuse: `apiClient`, `StatusMessage`, `lib/format.ts`, `LocationCard`, `MenuPicker` (becomes meal-type pills), `FoodList` (becomes dining food rows), and the abort/stale-response logic in `useDiningBrowser` (replaced by TanStack Query in the Dining feature).
+
+## Backend (server/)
+
+Express 5, TypeScript, `pg` with raw parameterized SQL. No ORM.
+
+```
+Route → Controller → Service → Repository → PostgreSQL
+```
+
+| Layer | Job |
+| --- | --- |
+| Route | URL and method |
+| Controller | Validate input, call service, send response |
+| Service | Business rules: snapshots, totals, goal lookup |
+| Repository | SQL only; optional `pg` client argument for transactions |
+
+Shared pieces (to add in Phase 1):
+
+- Central error middleware → `{ success: false, error }` with the right status.
+- `AppError(status, message)` thrown by services.
+- Current-user middleware setting `req.userId` (placeholder user 1 until auth).
+- `pg` type parsers: `NUMERIC` → number, `DATE` → `"YYYY-MM-DD"` string.
+- Validation: hand-written for the first one or two endpoints, then Zod.
+
+Response shape: `{ success: true, data }` or `{ success: false, error }`.
+
+Planned endpoints (contracts go in `docs/API_SPEC.md` in Phase 4):
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/days/:date` | Entries, totals, missing-value count, and active goal for a day |
+| POST | `/api/v1/entries` | Log a food (saves a snapshot) |
+| PATCH | `/api/v1/entries/:id` | Change servings, meal, or date |
+| DELETE | `/api/v1/entries/:id` | Remove an entry |
+| GET | `/api/v1/foods/search?q=&date=` | Search dining and custom foods |
+| GET | `/api/v1/foods/:id` | Food details |
+| POST | `/api/v1/foods` | Create a custom food |
+| GET | `/api/v1/goals?date=` | Goal active on a date |
+| PUT | `/api/v1/goals` | Save goals effective today |
+| GET | `/api/v1/dining-locations` (+ `/:id`, `/:id/menus?date=`) | Existing; add date filter |
+| GET | `/api/v1/menus/:id/foods` | Existing; add food `id` and fiber |
+
+Ingestion: `server/src/ingestion/`, run as `npm run ingest -- --date YYYY-MM-DD`. Extract (fetch Brown), transform (normalize to our schema), load (idempotent upserts in a transaction). Runs daily via cron/launchd on the developer's Mac until deployment, then on a cloud scheduler.
+
+Testing: Vitest + Supertest against a separate `brownbites_test` database. CI: GitHub Actions runs type checks and tests on each push and pull request.
 
 ## Database
 
-PostgreSQL
+See `docs/DATABASE_DESIGN.md`.
 
-Database access uses the `pg` package and raw SQL.
+## AI (post-MVP)
 
-## Backend Layers
+The backend gathers user goals, remaining nutrition, preferences, and the current menu from PostgreSQL, filters candidates with normal code, and only then asks the LLM to rank or explain. The LLM never queries or writes the database and is never the source of nutrition facts.
 
-Routes
-    ↓
-Controllers
-    ↓
-Services
-    ↓
-Repositories
-    ↓
-PostgreSQL
+## Decisions log
 
-## Frontend → Backend
+Newest first. One line each: date, decision, reason.
 
-The React frontend communicates with the Express backend through HTTP REST APIs.
-
-## Important Decisions
-
-### Database Access
-
-Use raw SQL rather than Prisma or another ORM.
-
-Reason:
-This project is intended to strengthen SQL and relational database skills.
-
-### AI
-
-The LLM does not directly query or modify the database.
-
-The backend retrieves and validates candidate foods before passing relevant information to the LLM.
+| Date | Decision | Reason |
+| --- | --- | --- |
+| 2026-12-14 | Allergen and dietary labels (incl. halal, kosher) only where Brown publishes them | Wrong safety labels can harm users; never infer |
+| 2026-12-14 | Phase 8: deploy with a read-only demo mode | Portfolio needs a live link; no auth yet |
+| 2026-12-14 | CI with GitHub Actions in task 1d | Tests only help if they run on every change |
+| 2026-12-14 | Daily ingestion run is part of the MVP | Brown's site likely keeps only recent menus; history exists only if captured daily |
+| 2026-12-14 | Investigate Brown's site (2b) before schema migrations (2c) | Brown's IDs and published nutrients shape the columns |
+| 2026-12-14 | `CLAUDE.md` files are the source of truth; Cursor rules point to them | Avoid two rule sets drifting apart |
+| 2026-12-14 | Write 5 docs now; UI_DESIGN, API_SPEC, DATA_INGESTION when their phase starts | Docs written ahead of the work go stale |
+| 2026-12-14 | Add-forward migrations + hand-written migration runner; baseline 001–004 | Never edit applied migrations; real-world practice |
+| 2026-12-14 | Update food nutrition in place; rely on entry snapshots | Food version history is too complex for the MVP |
+| 2026-12-14 | One flat `meal_entries` table with `meal_slot` | A separate `meals` table holds no information of its own |
+| 2026-12-14 | Start with 5 core nutrients; add more after seeing Brown's data | Avoid columns nobody fills |
+| 2026-12-13 | Placeholder user (`req.userId = 1`) until auth | Accounts deferred; schema already has `user_id` |
+| 2026-12-13 | Vitest + Supertest with a separate test database | Real HTTP tests without touching dev data |
+| 2026-12-13 | Hand-written validation first, then Zod | Learn what Zod replaces before using it |
+| 2026-12-13 | TanStack Query for server data | Dashboard and Meal Log share day data and must refresh after edits |
+| 2026-12-13 | Brown University palette; no seal or logo | On-brand without implying an official Brown product |
+| 2026-12-13 | Vitest on the frontend for helpers | Date and nutrition helpers are where subtle bugs live |
+| 2026-12-11 | `react-router` for multi-page navigation | Three tabs plus supporting pages |
+| 2026-12-11 | Goal history (`effective_from`) | Past days keep the goal that was active then |
+| 2026-12-11 | Selected date in the URL; tap entry to edit; 4 fixed log meals | Refresh-safe; discoverable; simple totals |
+| 2026-12-10 | Frontend in Implementation Mode; backend, SQL, scraping, AI in Learning Mode | Vincent's learning focus is backend and data |
+| 2026-12-09 | MVP: single built-in user, accounts later | Core tracking first; `user_id` keeps auth cheap to add |
+| earlier | Raw SQL with `pg`, no ORM | Strengthen SQL and relational database skills |

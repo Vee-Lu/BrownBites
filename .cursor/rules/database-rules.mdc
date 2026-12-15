@@ -1,0 +1,7 @@
+---
+description: BrownBites database rules (points to database/CLAUDE.md)
+globs: database/**
+alwaysApply: false
+---
+
+Follow `database/CLAUDE.md` for all work in `database/`. Learning Mode: Vincent writes the meaningful logic; give explanations, skeletons, hints, and reviews.

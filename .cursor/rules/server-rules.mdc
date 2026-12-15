@@ -1,0 +1,7 @@
+---
+description: BrownBites server rules (points to server/CLAUDE.md)
+globs: server/**
+alwaysApply: false
+---
+
+Follow `server/CLAUDE.md` for all work in `server/`. Learning Mode: Vincent writes the meaningful logic; give explanations, skeletons, hints, and reviews.
