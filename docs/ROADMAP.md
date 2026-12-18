@@ -11,7 +11,7 @@ Plan globally, build one task at a time. Each task ends with verification, a `CU
 
 ## Phase 1: Backend foundation
 
-- [ ] **1a. Migration runner** (You)
+- [x] **1a. Migration runner** (You)
   - `npm run migrate`; `schema_migrations` table; applies unapplied files in order, each in a transaction; 001–004 recorded as a baseline; one-time `menu_items` ownership fix (README).
   - Done when: running it twice applies nothing the second time; a failing migration rolls back and stops.
   - Fixes: no migration workflow; `menu_items` ownership.

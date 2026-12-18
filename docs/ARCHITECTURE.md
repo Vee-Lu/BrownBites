@@ -113,6 +113,8 @@ Newest first. One line each: date, decision, reason.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-18 | Baseline 001–004 with an explicit one-time `--baseline` flag, not by detecting existing tables | Explicit and predictable; a fresh database runs 001–004 normally |
+| 2026-12-18 | Migration runner keeps its SQL in `src/scripts/migrate.ts`, not a repository | It is a CLI tool outside the request path, like `testDatabase.ts` |
 | 2026-12-14 | Allergen and dietary labels (incl. halal, kosher) only where Brown publishes them | Wrong safety labels can harm users; never infer |
 | 2026-12-14 | Phase 8: deploy with a read-only demo mode | Portfolio needs a live link; no auth yet |
 | 2026-12-14 | CI with GitHub Actions in task 1d | Tests only help if they run on every change |
