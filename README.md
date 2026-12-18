@@ -37,15 +37,27 @@ npm run dev             # http://localhost:5173
 
 ## Database
 
-Migrations live in `database/migrations/`. Until the migration runner exists (roadmap task 1a), they were applied by hand. Do not re-run 001–004 against an existing database.
+Migrations live in `database/migrations/` and are applied from `server/` with:
 
-One-time fix for existing local databases (part of roadmap task 1a): `menu_items` is owned by the `postgres` role, while the other tables belong to your user. Run this once as `postgres`, replacing `<your_role>`:
+```bash
+npm run migrate
+```
+
+It runs every file not yet recorded in the `schema_migrations` table, in filename order, each in its own transaction. A failing migration is rolled back and stops the run. On a fresh database this creates the whole schema.
+
+For a database where 001–004 were applied by hand before the runner existed, record them once without running them:
+
+```bash
+npm run migrate -- --baseline
+```
+
+On such a database, `menu_items` may also be owned by the `postgres` role while the other tables belong to your user. Fix it once as `postgres`, replacing `<your_role>`:
 
 ```sql
 ALTER TABLE menu_items OWNER TO <your_role>;
 ```
 
-Planned commands (added during Phase 1 and 2): `npm run migrate`, `npm run seed`, `npm test` (uses a separate `brownbites_test` database), `npm run ingest`.
+Planned commands (added during Phase 1 and 2): `npm run seed`, `npm test` (uses a separate `brownbites_test` database), `npm run ingest`.
 
 ## Working with Claude and other agents
 
