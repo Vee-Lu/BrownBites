@@ -11,7 +11,9 @@
 
 - Files are numbered: `001_…sql`, `002_…sql`. They run in order through the migration runner (`npm run migrate`), which records each applied file in `schema_migrations`.
 - **Never edit a migration that has already been applied.** Add a new numbered file instead.
+- Filenames are zero-padded to three digits (`005_…`, `010_…`). The runner sorts filenames as text, so `10_…` would run before `2_…`.
 - One focused change per migration. Each runs in a transaction.
+- Migration files must not contain their own `BEGIN`, `COMMIT` or `ROLLBACK`. The runner wraps each file and its `schema_migrations` row in one transaction; a `COMMIT` inside the file would end it early and break the rollback on failure.
 - 001–004 were applied by hand before the runner existed; they are recorded as a baseline.
 
 ## Schema rules

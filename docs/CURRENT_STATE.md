@@ -4,7 +4,7 @@ Last updated: 2026-12-18 (task 1a).
 
 ## Current phase
 
-Phase 1 (backend foundation). Task 1a (migration runner) is done on branch `feature/1a-migration-runner`, pending review and merge. Next task: **1b, pg type parsing** (`docs/ROADMAP.md`).
+Phase 1 (backend foundation). Task 1a (migration runner) is done and merged into `main` (PR #2). Follow-ups (baseline guard, migration rules) are on `feature/1a-followups`. Next task: **1b, pg type parsing** (`docs/ROADMAP.md`).
 
 ## What works
 
