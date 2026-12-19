@@ -113,6 +113,7 @@ Newest first. One line each: date, decision, reason.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-18 | `pg` parsers: `NUMERIC` via `Number`, `DATE` kept as the raw `"YYYY-MM-DD"` string; `BIGINT` left as a string for now | `NUMERIC(8,2)` fits exactly in a JS number and `Number` rejects junk that `parseFloat` would half-read; a JS `Date` shifts the day across timezones |
 | 2026-12-18 | Baseline 001–004 with an explicit one-time `--baseline` flag, not by detecting existing tables | Explicit and predictable; a fresh database runs 001–004 normally |
 | 2026-12-18 | Migration runner keeps its SQL in `src/scripts/migrate.ts`, not a repository | It is a CLI tool outside the request path, like `testDatabase.ts` |
 | 2026-12-14 | Allergen and dietary labels (incl. halal, kosher) only where Brown publishes them | Wrong safety labels can harm users; never infer |
