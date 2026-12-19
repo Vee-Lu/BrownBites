@@ -26,9 +26,8 @@ const BASELINE_FILES = [
 ];
 
 /**
- * TODO 1: Create the `schema_migrations` table if it does not exist yet.
+ * Create the `schema_migrations` table if it does not exist yet.
  *
- * Requirements:
  * - Columns: `filename` (text, primary key) and `applied_at` (timestamptz, defaults to now()).
  * - Safe to call on every run: it must not fail when the table already exists.
  */
@@ -43,9 +42,8 @@ async function ensureMigrationsTable(): Promise<void> {
 }
 
 /**
- * TODO 2: Return the filenames already recorded in `schema_migrations`.
+ *Return the filenames already recorded in `schema_migrations`.
  *
- * Requirements:
  * - Returns a Set so "has this file been applied?" is a quick `applied.has(filename)`.
  */
 async function getAppliedMigrations(): Promise<Set<string>> {
@@ -59,9 +57,8 @@ async function getAppliedMigrations(): Promise<Set<string>> {
 }
 
 /**
- * TODO 3: Return the migration filenames in MIGRATIONS_DIR, in the order they must run.
+ * Return the migration filenames in MIGRATIONS_DIR, in the order they must run.
  *
- * Requirements:
  * - Only `.sql` files (ignore `.gitkeep`, editor files, etc.).
  * - Sorted so 001 runs before 002 before 010.
  * - Filenames only, not full paths.
@@ -74,9 +71,8 @@ async function getMigrationFiles(): Promise<string[]> {
 }
 
 /**
- * TODO 4: Apply ONE migration file inside a transaction.
+ * Apply ONE migration file inside a transaction.
  *
- * Requirements:
  * - Read the file's SQL from MIGRATIONS_DIR.
  * - Use ONE client from the pool for the whole transaction (pool.connect()), not pool.query().
  * - BEGIN → run the file's SQL → INSERT its filename into schema_migrations (parameterized) → COMMIT.
@@ -106,9 +102,8 @@ async function applyMigration(filename: string): Promise<void> {
 }
 
 /**
- * TODO 5: Record BASELINE_FILES in schema_migrations WITHOUT running their SQL.
+ * Record BASELINE_FILES in schema_migrations WITHOUT running their SQL.
  *
- * Requirements:
  * - All rows are inserted in one transaction (all recorded, or none).
  * - Running --baseline twice must not fail (hint: ON CONFLICT).
  * - Print which files were recorded.
@@ -141,9 +136,6 @@ async function recordBaseline(): Promise<void> {
 }
 
 /**
- * TODO 6: Tie it together.
- *
- * Requirements:
  * - Always ensure the migrations table exists first.
  * - With `--baseline` in process.argv: record the baseline and stop.
  * - Otherwise: apply every migration file that is not already applied, in order,
