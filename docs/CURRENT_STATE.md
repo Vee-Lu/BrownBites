@@ -1,10 +1,10 @@
 # BrownBites: Current State
 
-Last updated: 2026-12-18 (task 1b).
+Last updated: 2026-12-22 (task 1c).
 
 ## Current phase
 
-Phase 1 (backend foundation). Task 1a (migration runner) and its follow-ups are merged into `main` (PRs #2, #3). Task 1b (pg type parsing) is done on `feature/1b-pg-type-parsing`, awaiting review and merge. Next task: **1c, errors and current user** (`docs/ROADMAP.md`).
+Phase 1 (backend foundation). Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PR #N, fill in when opened). Next task: **1d, tests and CI** (`docs/ROADMAP.md`).
 
 ## What works
 
@@ -17,6 +17,8 @@ A read-only dining browser.
   - `npm run migrate` applies every file in `database/migrations/` not yet in `schema_migrations`, in filename order. Each file runs in its own transaction together with its `schema_migrations` row. The first failure rolls back that file, stops the run and exits with code 1.
   - `npm run migrate -- --baseline` records 001–004 as applied without running them. Use it only on a database where they were applied by hand (already done on the local dev database). A fresh database uses plain `npm run migrate`.
 - `pg` type parsers, registered globally in `server/src/config/database.ts` before the pool is created: `NUMERIC` → JS number (`Number`), `DATE` → the raw `"YYYY-MM-DD"` string. `pg` does not call parsers for `NULL`, so nulls stay `null`.
+- Central error handling: throw `AppError(status, message)` (`server/src/utils/AppError.ts`) and `errorHandler` sends `{ success: false, error }`. Unexpected errors are logged on the server and return a generic 500. Unknown routes return a JSON 404 (`notFound`).
+- Current user: `currentUser` middleware sets `req.userId = 1` on every request. No endpoint uses it yet.
 
 ## API endpoints
 
@@ -33,7 +35,7 @@ Behaviour to know:
 - `NUMERIC` columns arrive as numbers (`180`).
 - `menu_date` arrives as a plain date (`"2026-10-11"`). The client's `menuDateKey()` and `nutritionNumber()` still accept the old shapes; clean-up is left to Phase 3.
 - `BIGINT` (e.g. `COUNT(*)`) still arrives as a string; to handle when totals arrive (4c).
-- No central error handling; Express 5 forwards async errors to its default handler.
+- Two bad-input cases still return 500 instead of 400: a malformed JSON body (no endpoint reads a body until 4b), and an id too large for a PostgreSQL `INTEGER` (e.g. `/dining-locations/99999999999`).
 
 ## Database
 
@@ -61,6 +63,7 @@ Tracked with their fix phase in `docs/ROADMAP.md` ("Known issues and when they a
 
 | Date | Check | Result |
 | --- | --- | --- |
+| 2026-12-22 | Errors and current user (1c) | `tsc --noEmit` passes; over HTTP: unknown route 404, `/dining-locations/abc` 400, `/dining-locations/999` 404, out-of-range id 500 with a generic message and the full error only in the server log, all as `{ success: false, error }`; all five existing endpoints still return 200 with data; `req.userId` is 1 in a temporary route on the real app |
 | 2026-12-18 | pg type parsing (1b) | `tsc --noEmit` passes; `GET /menus/1/foods` returns `"calories":180,"protein_g":35,"carbs_g":0,"fat_g":4`; `GET /dining-locations/1/menus` returns `"menu_date":"2026-10-11"`; client page in the browser shows Sharpe's menus on Sunday, October 11 and Grilled Chicken at 180 cal, 35/0/4 g, no console errors. `NULL` handling not testable yet (all nutrient columns are `NOT NULL` until 2c) |
 | 2026-12-18 | Migration runner on the local dev database | `--baseline` recorded 001–004 (a repeat printed "Already recorded"); `npm run migrate` twice printed "Nothing to migrate."; a deliberately broken `005` exited 1, its table was rolled back and it was not recorded (test file then deleted); `menu_items` owner confirmed as the developer's role; `tsc --noEmit` passes |
 | 2026-12-10 | Read-only live schema inspection (`psql`, read-only transaction) | Matches 001–004; issues listed in DATABASE_DESIGN |

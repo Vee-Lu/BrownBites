@@ -69,10 +69,10 @@ Route → Controller → Service → Repository → PostgreSQL
 | Service | Business rules: snapshots, totals, goal lookup |
 | Repository | SQL only; optional `pg` client argument for transactions |
 
-Shared pieces (to add in Phase 1):
+Shared pieces (validation arrives in Phase 4):
 
 - Central error middleware → `{ success: false, error }` with the right status.
-- `AppError(status, message)` thrown by services.
+- `AppError(status, message)` thrown by controllers and services.
 - Current-user middleware setting `req.userId` (placeholder user 1 until auth).
 - `pg` type parsers: `NUMERIC` → number, `DATE` → `"YYYY-MM-DD"` string.
 - Validation: hand-written for the first one or two endpoints, then Zod.
@@ -113,6 +113,7 @@ Newest first. One line each: date, decision, reason.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-22 | Every error response is built in `errorHandler`; anything that is not an `AppError` returns a generic 500 and is logged | One response shape; internal details (SQL, stack traces) never reach the client |
 | 2026-12-18 | `pg` parsers: `NUMERIC` via `Number`, `DATE` kept as the raw `"YYYY-MM-DD"` string; `BIGINT` left as a string for now | `NUMERIC(8,2)` fits exactly in a JS number and `Number` rejects junk that `parseFloat` would half-read; a JS `Date` shifts the day across timezones |
 | 2026-12-18 | Baseline 001–004 with an explicit one-time `--baseline` flag, not by detecting existing tables | Explicit and predictable; a fresh database runs 001–004 normally |
 | 2026-12-18 | Migration runner keeps its SQL in `src/scripts/migrate.ts`, not a repository | It is a CLI tool outside the request path, like `testDatabase.ts` |
