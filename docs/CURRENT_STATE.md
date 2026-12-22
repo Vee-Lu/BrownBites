@@ -4,7 +4,7 @@ Last updated: 2026-12-22 (task 1c).
 
 ## Current phase
 
-Phase 1 (backend foundation). Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PR #N, fill in when opened). Next task: **1d, tests and CI** (`docs/ROADMAP.md`).
+Phase 1 (backend foundation). Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PR #5). Next task: **1d, tests and CI** (`docs/ROADMAP.md`).
 
 ## What works
 
