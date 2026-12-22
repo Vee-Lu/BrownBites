@@ -19,7 +19,7 @@ Plan globally, build one task at a time. Each task ends with verification, a `CU
   - `NUMERIC` → number, `DATE` → `"YYYY-MM-DD"` string, configured once in `config/database.ts`.
   - Done when: `/menus/:id/foods` returns numbers and `/dining-locations/:id/menus` returns plain dates.
   - Fixes: numeric strings; date/timezone shift.
-- [ ] **1c. Errors and current user** (You, Claude scaffolds)
+- [x] **1c. Errors and current user** (You, Claude scaffolds)
   - Central error middleware, `AppError`, 404 handler, current-user middleware (`req.userId = 1`).
   - Done when: an unknown route and a thrown `AppError` both return `{ success: false, error }` with the right status.
   - Fixes: no central error handling.
