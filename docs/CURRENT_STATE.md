@@ -1,10 +1,10 @@
 # BrownBites: Current State
 
-Last updated: 2026-12-22 (task 1c).
+Last updated: 2026-12-22 (1c follow-ups).
 
 ## Current phase
 
-Phase 1 (backend foundation). Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PR #5). Next task: **1d, tests and CI** (`docs/ROADMAP.md`).
+Phase 1 (backend foundation). Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PRs #5, #6). Next task: **1d, tests and CI** (`docs/ROADMAP.md`).
 
 ## What works
 
@@ -35,7 +35,7 @@ Behaviour to know:
 - `NUMERIC` columns arrive as numbers (`180`).
 - `menu_date` arrives as a plain date (`"2026-10-11"`). The client's `menuDateKey()` and `nutritionNumber()` still accept the old shapes; clean-up is left to Phase 3.
 - `BIGINT` (e.g. `COUNT(*)`) still arrives as a string; to handle when totals arrive (4c).
-- Two bad-input cases still return 500 instead of 400: a malformed JSON body (no endpoint reads a body until 4b), and an id too large for a PostgreSQL `INTEGER` (e.g. `/dining-locations/99999999999`).
+- Bad input returns 400, including a malformed JSON body (`errorHandler`) and an id that is not a whole number from 1 to 2147483647, the PostgreSQL `INTEGER` maximum (`parseId` in `server/src/utils/parseId.ts`; use it for every `:id`).
 
 ## Database
 
@@ -63,6 +63,7 @@ Tracked with their fix phase in `docs/ROADMAP.md` ("Known issues and when they a
 
 | Date | Check | Result |
 | --- | --- | --- |
+| 2026-12-22 | 1c follow-ups | `tsc --noEmit` passes; over HTTP: malformed JSON body 400, out-of-range id 400 on all three `:id` endpoints, 2147483647 is accepted (404, no such location), valid ids still 200; an unexpected error still returns the generic 500 |
 | 2026-12-22 | Errors and current user (1c) | `tsc --noEmit` passes; over HTTP: unknown route 404, `/dining-locations/abc` 400, `/dining-locations/999` 404, out-of-range id 500 with a generic message and the full error only in the server log, all as `{ success: false, error }`; all five existing endpoints still return 200 with data; `req.userId` is 1 in a temporary route on the real app |
 | 2026-12-18 | pg type parsing (1b) | `tsc --noEmit` passes; `GET /menus/1/foods` returns `"calories":180,"protein_g":35,"carbs_g":0,"fat_g":4`; `GET /dining-locations/1/menus` returns `"menu_date":"2026-10-11"`; client page in the browser shows Sharpe's menus on Sunday, October 11 and Grilled Chicken at 180 cal, 35/0/4 g, no console errors. `NULL` handling not testable yet (all nutrient columns are `NOT NULL` until 2c) |
 | 2026-12-18 | Migration runner on the local dev database | `--baseline` recorded 001–004 (a repeat printed "Already recorded"); `npm run migrate` twice printed "Nothing to migrate."; a deliberately broken `005` exited 1, its table was rolled back and it was not recorded (test file then deleted); `menu_items` owner confirmed as the developer's role; `tsc --noEmit` passes |
