@@ -1,6 +1,15 @@
 import type { NextFunction, Request, Response } from 'express'
 import { AppError } from '../utils/AppError'
 
+// express.json() marks the error it throws for a malformed body with this type.
+function isInvalidJsonError(err: unknown): boolean {
+  return (
+    err instanceof Error &&
+    'type' in err &&
+    err.type === 'entity.parse.failed'
+  )
+}
+
 /**
  * Central error handler. Registered last in app.ts.
  *
@@ -23,6 +32,13 @@ export function errorHandler(
     return res.status(err.status).json({
       success: false,
       error: err.message,
+    })
+  }
+
+  if (isInvalidJsonError(err)) {
+    return res.status(400).json({
+      success: false,
+      error: 'Invalid JSON in request body',
     })
   }
 

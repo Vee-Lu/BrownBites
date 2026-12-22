@@ -1,6 +1,7 @@
 import {Request, Response} from 'express';
 import { fetchAllDiningLocations, fetchDiningLocationById } from '../services/diningLocationService';
 import { AppError } from '../utils/AppError';
+import { parseId } from '../utils/parseId';
 
 export async function getDiningLocations(req: Request, res: Response) {
     const diningLocations = await fetchAllDiningLocations();
@@ -12,11 +13,7 @@ export async function getDiningLocations(req: Request, res: Response) {
 }
 
 export async function getDiningLocationById(req: Request, res: Response) {
-    //Check is input is NaN, if is true then send a 400 error (invalid request)
-    const id = Number(req.params.id)
-    if (!Number.isInteger(id) || id <= 0) {
-        throw new AppError(400, 'Invalid request, must input a number greater than 0');
-    }
+    const id = parseId(req.params.id);
 
     const diningLocation = await fetchDiningLocationById(id);
 
