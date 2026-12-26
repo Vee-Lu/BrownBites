@@ -113,6 +113,8 @@ Newest first. One line each: date, decision, reason.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Task 1d trimmed to five tests; tests for the other endpoints move to 2c | They cover one full request path and the main client-error responses; the menus and foods queries change in 2c anyway |
+| 2026-12-26 | Tests stop unless PostgreSQL reports the database name `brownbites_test` | Tests empty tables; one wrong `DATABASE_URL` would wipe development data |
 | 2026-12-22 | Every error response is built in `errorHandler`; anything that is not an `AppError` returns a generic 500 and is logged | One response shape; internal details (SQL, stack traces) never reach the client |
 | 2026-12-18 | `pg` parsers: `NUMERIC` via `Number`, `DATE` kept as the raw `"YYYY-MM-DD"` string; `BIGINT` left as a string for now | `NUMERIC(8,2)` fits exactly in a JS number and `Number` rejects junk that `parseFloat` would half-read; a JS `Date` shifts the day across timezones |
 | 2026-12-18 | Baseline 001–004 with an explicit one-time `--baseline` flag, not by detecting existing tables | Explicit and predictable; a fresh database runs 001–004 normally |

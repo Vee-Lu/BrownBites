@@ -57,7 +57,21 @@ On such a database, `menu_items` may also be owned by the `postgres` role while 
 ALTER TABLE menu_items OWNER TO <your_role>;
 ```
 
-Planned commands (added during Phase 1 and 2): `npm run seed`, `npm test` (uses a separate `brownbites_test` database), `npm run ingest`.
+Planned commands: `npm run seed`, `npm run ingest`.
+
+## Tests
+
+Server tests use a separate database named `brownbites_test`. Set it up once, from `server/`:
+
+```bash
+createdb brownbites_test
+cp .env.test.example .env.test    # then set DATABASE_URL
+npm run migrate:test
+```
+
+Then run them with `npm test`, or `npm run test:watch` to rerun on every save. After adding a migration, run `npm run migrate:test` again. The tests refuse to run against any other database.
+
+GitHub Actions runs the type checks and tests on every push and pull request (`.github/workflows/ci.yml`).
 
 ## Working with Claude and other agents
 
