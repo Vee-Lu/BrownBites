@@ -23,7 +23,7 @@ Plan globally, build one task at a time. Each task ends with verification, a `CU
   - Central error middleware, `AppError`, 404 handler, current-user middleware (`req.userId = 1`).
   - Done when: an unknown route and a thrown `AppError` both return `{ success: false, error }` with the right status.
   - Fixes: no central error handling.
-- [ ] **1d. Tests and CI** (You write tests, Claude scaffolds config)
+- [x] **1d. Tests and CI** (You write tests, Claude scaffolds config)
   - Trimmed scope: Vitest + Supertest on the server against `brownbites_test`; five tests (dining-locations list, non-numeric id, out-of-range id, unknown route, malformed JSON); GitHub Actions running type checks and tests on push and PR. Tests for the other endpoints move to 2c.
   - Done when: `npm test` passes locally and in CI.
   - Fixes: no tests; no CI.

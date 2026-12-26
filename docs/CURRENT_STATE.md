@@ -4,7 +4,7 @@ Last updated: 2026-12-26 (1d).
 
 ## Current phase
 
-Phase 1 (backend foundation). Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PRs #5, #6). Task 1d (tests and CI): tests and workflow written and passing locally; not yet pushed, so CI has not run on GitHub. Next task after that: **1e, linting and formatting**, done fully by Claude in a separate session (`docs/ROADMAP.md`).
+Phase 1 (backend foundation). Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PRs #5, #6). Task 1d (tests and CI): done (PR #7). Next task: **1e, linting and formatting**, done fully by Claude in a separate session (`docs/ROADMAP.md`).
 
 ## What works
 
@@ -66,7 +66,7 @@ Tracked with their fix phase in `docs/ROADMAP.md` ("Known issues and when they a
 
 | Date | Check | Result |
 | --- | --- | --- |
-| 2026-12-26 | Tests and CI (1d) | `npm test`: 5 passed; `npm run typecheck` passes; breaking the app five ways (no `ORDER BY`, no upper id limit, no integer check, no `notFound`, no JSON branch) made exactly the matching test fail each time; pointing the tests at `brownbites` stops the run; the CI commands pass in a clean copy without `.env` files. The workflow has not run on GitHub yet |
+| 2026-12-26 | Tests and CI (1d) | `npm test`: 5 passed; `npm run typecheck` passes; breaking the app five ways (no `ORDER BY`, no upper id limit, no integer check, no `notFound`, no JSON branch) made exactly the matching test fail each time; pointing the tests at `brownbites` stops the run; the CI commands pass in a clean copy without `.env` files. CI passed on GitHub for the push, PR #7 and the merge to `main` |
 | 2026-12-22 | 1c follow-ups | `tsc --noEmit` passes; over HTTP: malformed JSON body 400, out-of-range id 400 on all three `:id` endpoints, 2147483647 is accepted (404, no such location), valid ids still 200; an unexpected error still returns the generic 500 |
 | 2026-12-22 | Errors and current user (1c) | `tsc --noEmit` passes; over HTTP: unknown route 404, `/dining-locations/abc` 400, `/dining-locations/999` 404, out-of-range id 500 with a generic message and the full error only in the server log, all as `{ success: false, error }`; all five existing endpoints still return 200 with data; `req.userId` is 1 in a temporary route on the real app |
 | 2026-12-18 | pg type parsing (1b) | `tsc --noEmit` passes; `GET /menus/1/foods` returns `"calories":180,"protein_g":35,"carbs_g":0,"fat_g":4`; `GET /dining-locations/1/menus` returns `"menu_date":"2026-10-11"`; client page in the browser shows Sharpe's menus on Sunday, October 11 and Grilled Chicken at 180 cal, 35/0/4 g, no console errors. `NULL` handling not testable yet (all nutrient columns are `NOT NULL` until 2c) |
