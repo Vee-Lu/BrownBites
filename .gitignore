@@ -5,6 +5,7 @@ dist-ssr
 
 # Environment files with real values
 .env
+.env.test
 .env.local
 .env.*.local
 

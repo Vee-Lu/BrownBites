@@ -1,10 +1,10 @@
 # BrownBites: Current State
 
-Last updated: 2026-12-22 (1c follow-ups).
+Last updated: 2026-12-26 (1d).
 
 ## Current phase
 
-Phase 1 (backend foundation). Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PRs #5, #6). Next task: **1d, tests and CI** (`docs/ROADMAP.md`).
+Phase 1 (backend foundation). Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PRs #5, #6). Task 1d (tests and CI): tests and workflow written and passing locally; not yet pushed, so CI has not run on GitHub. Next task after that: **1e, linting and formatting**, done fully by Claude in a separate session (`docs/ROADMAP.md`).
 
 ## What works
 
@@ -19,6 +19,9 @@ A read-only dining browser.
 - `pg` type parsers, registered globally in `server/src/config/database.ts` before the pool is created: `NUMERIC` → JS number (`Number`), `DATE` → the raw `"YYYY-MM-DD"` string. `pg` does not call parsers for `NULL`, so nulls stay `null`.
 - Central error handling: throw `AppError(status, message)` (`server/src/utils/AppError.ts`) and `errorHandler` sends `{ success: false, error }`. Unexpected errors are logged on the server and return a generic 500. Unknown routes return a JSON 404 (`notFound`).
 - Current user: `currentUser` middleware sets `req.userId = 1` on every request. No endpoint uses it yet.
+- Server tests (Vitest + Supertest, `server/tests/`), run from `server/` with `npm test` or `npm run test:watch`. They use the `brownbites_test` database from `server/.env.test` (`npm run migrate:test` applies migrations to it). `tests/globalSetup.ts` stops the run if the connected database has any other name. Test files run one at a time because they share the database.
+- `npm run typecheck` in `server/` covers `src` and `tests` (`tsconfig.test.json`); `npm run build` compiles only `src`.
+- CI (`.github/workflows/ci.yml`), on every push and pull request: server type check, migrations on an empty PostgreSQL 17, and tests; client type check and build.
 
 ## API endpoints
 
@@ -53,7 +56,7 @@ Corrections to the previous version of this file: `food_items.id` is an identity
 
 ## Not started
 
-Meal logging, goals, users, routing, seed data, tests, CI, linting, Brown ingestion, deployment, authentication, AI.
+Meal logging, goals, users, routing, seed data, linting, Brown ingestion, deployment, authentication, AI.
 
 ## Known issues
 
@@ -63,6 +66,7 @@ Tracked with their fix phase in `docs/ROADMAP.md` ("Known issues and when they a
 
 | Date | Check | Result |
 | --- | --- | --- |
+| 2026-12-26 | Tests and CI (1d) | `npm test`: 5 passed; `npm run typecheck` passes; breaking the app five ways (no `ORDER BY`, no upper id limit, no integer check, no `notFound`, no JSON branch) made exactly the matching test fail each time; pointing the tests at `brownbites` stops the run; the CI commands pass in a clean copy without `.env` files. The workflow has not run on GitHub yet |
 | 2026-12-22 | 1c follow-ups | `tsc --noEmit` passes; over HTTP: malformed JSON body 400, out-of-range id 400 on all three `:id` endpoints, 2147483647 is accepted (404, no such location), valid ids still 200; an unexpected error still returns the generic 500 |
 | 2026-12-22 | Errors and current user (1c) | `tsc --noEmit` passes; over HTTP: unknown route 404, `/dining-locations/abc` 400, `/dining-locations/999` 404, out-of-range id 500 with a generic message and the full error only in the server log, all as `{ success: false, error }`; all five existing endpoints still return 200 with data; `req.userId` is 1 in a temporary route on the real app |
 | 2026-12-18 | pg type parsing (1b) | `tsc --noEmit` passes; `GET /menus/1/foods` returns `"calories":180,"protein_g":35,"carbs_g":0,"fat_g":4`; `GET /dining-locations/1/menus` returns `"menu_date":"2026-10-11"`; client page in the browser shows Sharpe's menus on Sunday, October 11 and Grilled Chicken at 180 cal, 35/0/4 g, no console errors. `NULL` handling not testable yet (all nutrient columns are `NOT NULL` until 2c) |

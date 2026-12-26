@@ -1,0 +1,72 @@
+# Runs on GitHub's machines for every push and pull request.
+# A failing step puts a red X on the commit; all passing gives a green check.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Server (type check and tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # A temporary, empty PostgreSQL that is deleted when the job ends.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres # throwaway, only for this temporary database
+          POSTGRES_DB: brownbites_test
+        ports:
+          - 5432:5432
+        # Wait until the database accepts connections before running the steps.
+        options: >-
+          --health-cmd "pg_isready -U postgres -d brownbites_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Replaces the local .env.test file, which is not in the repo.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/brownbites_test
+
+    defaults:
+      run:
+        working-directory: server
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run migrate:test
+      - run: npm test
+
+  client:
+    name: Client (type check and build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run build
