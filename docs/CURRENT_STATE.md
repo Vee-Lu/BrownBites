@@ -4,7 +4,7 @@ Last updated: 2026-12-27 (1e).
 
 ## Current phase
 
-Phase 1 (backend foundation) is complete. Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PRs #5, #6). Task 1d (tests and CI): done (PR #7). Task 1e (linting and formatting): done. Next task: **2a, seed script** (`docs/ROADMAP.md`).
+Phase 1 (backend foundation) is complete. Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PRs #5, #6). Task 1d (tests and CI): done (PR #7). Task 1e (linting and formatting): done (PR #9). Next task: **2a, seed script** (`docs/ROADMAP.md`).
 
 ## What works
 
@@ -67,7 +67,7 @@ Tracked with their fix phase in `docs/ROADMAP.md` ("Known issues and when they a
 
 | Date | Check | Result |
 | --- | --- | --- |
-| 2026-12-27 | Linting and formatting (1e) | `npm run lint` and `npm run format:check` pass in both folders, also after `npm ci` in a clean copy; server type check and 5 tests pass; client build passes; `npm run migrate:test` prints "Nothing to migrate."; a deliberate lint error and a deliberate formatting error each made the matching check exit 1 in both folders. Not yet run on GitHub |
+| 2026-12-27 | Linting and formatting (1e) | `npm run lint` and `npm run format:check` pass in both folders, also after `npm ci` in a clean copy; server type check and 5 tests pass; client build passes; `npm run migrate:test` prints "Nothing to migrate."; a deliberate lint error and a deliberate formatting error each made the matching check exit 1 in both folders. CI passed on GitHub for PR #9 and the merge to `main` |
 | 2026-12-26 | Tests and CI (1d) | `npm test`: 5 passed; `npm run typecheck` passes; breaking the app five ways (no `ORDER BY`, no upper id limit, no integer check, no `notFound`, no JSON branch) made exactly the matching test fail each time; pointing the tests at `brownbites` stops the run; the CI commands pass in a clean copy without `.env` files. CI passed on GitHub for the push, PR #7 and the merge to `main` |
 | 2026-12-22 | 1c follow-ups | `tsc --noEmit` passes; over HTTP: malformed JSON body 400, out-of-range id 400 on all three `:id` endpoints, 2147483647 is accepted (404, no such location), valid ids still 200; an unexpected error still returns the generic 500 |
 | 2026-12-22 | Errors and current user (1c) | `tsc --noEmit` passes; over HTTP: unknown route 404, `/dining-locations/abc` 400, `/dining-locations/999` 404, out-of-range id 500 with a generic message and the full error only in the server log, all as `{ success: false, error }`; all five existing endpoints still return 200 with data; `req.userId` is 1 in a temporary route on the real app |
