@@ -18,9 +18,7 @@ export default async function globalSetup() {
   const client = new Client({ connectionString })
   await client.connect()
   try {
-    const result = await client.query<{ name: string }>(
-      'SELECT current_database() AS name',
-    )
+    const result = await client.query<{ name: string }>('SELECT current_database() AS name')
     const name = result.rows[0]?.name
     if (name !== TEST_DATABASE) {
       throw new Error(

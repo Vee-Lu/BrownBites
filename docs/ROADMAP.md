@@ -27,8 +27,10 @@ Plan globally, build one task at a time. Each task ends with verification, a `CU
   - Trimmed scope: Vitest + Supertest on the server against `brownbites_test`; five tests (dining-locations list, non-numeric id, out-of-range id, unknown route, malformed JSON); GitHub Actions running type checks and tests on push and PR. Tests for the other endpoints move to 2c.
   - Done when: `npm test` passes locally and in CI.
   - Fixes: no tests; no CI.
-- [ ] **1e. Linting and formatting** (Claude, fully, in a separate session right after 1d)
+- [x] **1e. Linting and formatting** (Claude, fully, in a separate session right after 1d)
   - ESLint + Prettier for client and server, wired into CI.
+  - Done when: `npm run lint` and `npm run format:check` pass in both folders, locally and in CI.
+  - Fixes: no linting or formatting.
 
 ## Phase 2: Data model
 
@@ -48,6 +50,7 @@ Plan globally, build one task at a time. Each task ends with verification, a `CU
 - [ ] **3a.** Write `docs/UI_DESIGN.md` (screens, theme tokens, states). Open question: dark surfaces as in the mockups, or light, using the Brown palette.
 - [ ] **3b.** `react-router`, `AppLayout`, nav, Brown theme, `useSelectedDate`, date and nutrition helpers with Vitest, TanStack Query setup.
 - [ ] **3c.** Dining page on the existing APIs (replaces the single-page browser), nutrition disclaimer footer, WCAG AA check.
+  - Remove the ESLint exemption for `useDiningBrowser.ts` from `client/eslint.config.js` (added in 1e) when that hook is replaced.
 
 ## Phase 4: Meal logging, end to end
 
@@ -96,6 +99,7 @@ Accounts and authentication · recently logged and favorites · trends and analy
 | No central error handling | 1c |
 | No tests, no CI | 1d |
 | No linting or formatting | 1e |
+| Two React lint rules are off for `useDiningBrowser.ts` | 3c |
 | No seed data | 2a |
 | No duplicate prevention (no UNIQUE constraints) | 2c |
 | No stable Brown identifiers | 2b, 2c |

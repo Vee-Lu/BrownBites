@@ -34,7 +34,7 @@ export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> 
     throw new ApiError('The BrownBites API could not be reached.', 0)
   }
 
-  let body: ApiSuccess<T> | ApiFailure | null = null
+  let body: ApiSuccess<T> | ApiFailure | null
   try {
     body = (await response.json()) as ApiSuccess<T> | ApiFailure
   } catch {

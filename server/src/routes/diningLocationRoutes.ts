@@ -1,9 +1,9 @@
-import {Router} from 'express';
-import {getDiningLocations, getDiningLocationById } from '../controllers/diningLocationController';
+import { Router } from 'express'
+import { getDiningLocations, getDiningLocationById } from '../controllers/diningLocationController'
 
-const router = Router();
+const router = Router()
 
 router.get('/', getDiningLocations)
-router.get('/:id', getDiningLocationById);
+router.get('/:id', getDiningLocationById)
 
-export default router;
+export default router

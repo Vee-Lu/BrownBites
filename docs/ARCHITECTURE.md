@@ -97,7 +97,7 @@ Planned endpoints (contracts go in `docs/API_SPEC.md` in Phase 4):
 
 Ingestion: `server/src/ingestion/`, run as `npm run ingest -- --date YYYY-MM-DD`. Extract (fetch Brown), transform (normalize to our schema), load (idempotent upserts in a transaction). Runs daily via cron/launchd on the developer's Mac until deployment, then on a cloud scheduler.
 
-Testing: Vitest + Supertest against a separate `brownbites_test` database. CI: GitHub Actions runs type checks and tests on each push and pull request.
+Testing: Vitest + Supertest against a separate `brownbites_test` database. CI: GitHub Actions runs linting, format checks, type checks and tests on each push and pull request.
 
 ## Database
 
@@ -113,6 +113,9 @@ Newest first. One line each: date, decision, reason.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-27 | `react-hooks/refs` and `react-hooks/set-state-in-effect` are off for `useDiningBrowser.ts` only, until 3c | The hook writes refs during render and sets state in effects; TanStack Query replaces that logic in Phase 3, so rewriting it now is wasted risk |
+| 2026-12-27 | Server ESLint: `recommended` plus the two promise rules, not the full type-checked preset | Catches a forgotten `await`; the full preset mostly reports untyped query rows |
+| 2026-12-27 | ESLint and Prettier per package, one shared `.prettierrc.json` (no semicolons, single quotes, 100 columns) | There is no root package; the settings match how most of the code was already written |
 | 2026-12-26 | Task 1d trimmed to five tests; tests for the other endpoints move to 2c | They cover one full request path and the main client-error responses; the menus and foods queries change in 2c anyway |
 | 2026-12-26 | Tests stop unless PostgreSQL reports the database name `brownbites_test` | Tests empty tables; one wrong `DATABASE_URL` would wipe development data |
 | 2026-12-22 | Every error response is built in `errorHandler`; anything that is not an `AppError` returns a generic 500 and is logged | One response shape; internal details (SQL, stack traces) never reach the client |

@@ -28,7 +28,9 @@ export function MenuPicker({
           Menus
         </h2>
         <p className="mt-1 text-sm text-ink/70">
-          {locationName ? `Posted meals for ${locationName}.` : 'Choose a dining hall to see its menus.'}
+          {locationName
+            ? `Posted meals for ${locationName}.`
+            : 'Choose a dining hall to see its menus.'}
         </p>
       </div>
 
@@ -37,7 +39,10 @@ export function MenuPicker({
         <StatusMessage tone="error" title="Menus could not be loaded" detail={error ?? undefined} />
       ) : null}
       {status === 'idle' ? (
-        <StatusMessage title="No hall selected" detail="Select a dining hall to browse its posted menus." />
+        <StatusMessage
+          title="No hall selected"
+          detail="Select a dining hall to browse its posted menus."
+        />
       ) : null}
       {status === 'ready' && groups.length === 0 ? (
         <StatusMessage
@@ -53,7 +58,9 @@ export function MenuPicker({
         <div className="space-y-5">
           {groups.map((group) => (
             <div key={group.date}>
-              <h3 className="text-sm font-semibold tracking-wide text-ink/60 uppercase">{formatMenuDate(group.date)}</h3>
+              <h3 className="text-sm font-semibold tracking-wide text-ink/60 uppercase">
+                {formatMenuDate(group.date)}
+              </h3>
               <ul className="mt-2 flex list-none flex-wrap gap-2 p-0">
                 {group.menus.map((menu) => {
                   const selected = menu.id === selectedMenuId
@@ -97,7 +104,9 @@ function groupMenus(menus: Menu[]) {
     .map(([date, items]) => ({
       date,
       menus: [...items].sort(
-        (left, right) => mealRank(left.meal_type) - mealRank(right.meal_type) || left.meal_type.localeCompare(right.meal_type),
+        (left, right) =>
+          mealRank(left.meal_type) - mealRank(right.meal_type) ||
+          left.meal_type.localeCompare(right.meal_type),
       ),
     }))
 }

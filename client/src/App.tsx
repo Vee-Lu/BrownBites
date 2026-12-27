@@ -18,20 +18,32 @@ function App() {
       <header className="border-b border-line bg-seal text-cream">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8">
           <div>
-            <p className="text-xs font-semibold tracking-[0.22em] text-brass uppercase">Brown University</p>
+            <p className="text-xs font-semibold tracking-[0.22em] text-brass uppercase">
+              Brown University
+            </p>
             <h1 className="mt-1 font-display text-4xl tracking-tight sm:text-5xl">BrownBites</h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-cream/75 sm:text-base">
-              Browse dining halls, open a posted meal, and read the calories and macros for each food.
+              Browse dining halls, open a posted meal, and read the calories and macros for each
+              food.
             </p>
           </div>
           <nav aria-label="Page" className="flex gap-2 text-sm font-semibold">
-            <a className="rounded-full px-3 py-2 text-cream/80 hover:bg-white/10 hover:text-cream" href="#halls">
+            <a
+              className="rounded-full px-3 py-2 text-cream/80 hover:bg-white/10 hover:text-cream"
+              href="#halls"
+            >
               Halls
             </a>
-            <a className="rounded-full px-3 py-2 text-cream/80 hover:bg-white/10 hover:text-cream" href="#menus">
+            <a
+              className="rounded-full px-3 py-2 text-cream/80 hover:bg-white/10 hover:text-cream"
+              href="#menus"
+            >
               Menus
             </a>
-            <a className="rounded-full px-3 py-2 text-cream/80 hover:bg-white/10 hover:text-cream" href="#foods">
+            <a
+              className="rounded-full px-3 py-2 text-cream/80 hover:bg-white/10 hover:text-cream"
+              href="#foods"
+            >
               Foods
             </a>
           </nav>
@@ -64,7 +76,10 @@ function App() {
             />
           ) : null}
           {browser.locationsStatus === 'ready' && browser.locations.length === 0 ? (
-            <StatusMessage title="No dining halls yet" detail="The database does not have any dining locations." />
+            <StatusMessage
+              title="No dining halls yet"
+              detail="The database does not have any dining locations."
+            />
           ) : null}
           {browser.locationsStatus === 'ready' && browser.locations.length > 0 ? (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

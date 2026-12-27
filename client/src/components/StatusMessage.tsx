@@ -19,7 +19,9 @@ export function StatusMessage({
       className="rounded-2xl border border-dashed border-line bg-paper px-5 py-8 text-center"
     >
       <p className="font-display text-xl text-seal">{title}</p>
-      {detail ? <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink/70">{detail}</p> : null}
+      {detail ? (
+        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink/70">{detail}</p>
+      ) : null}
       {actionLabel && onAction ? (
         <button
           type="button"

@@ -10,7 +10,10 @@
     "migrate": "tsx --env-file=.env src/scripts/migrate.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "migrate:test": "tsx --env-file-if-exists=.env.test src/scripts/migrate.ts"
+    "migrate:test": "tsx --env-file-if-exists=.env.test src/scripts/migrate.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -18,14 +21,20 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.3",
     "@types/node": "^24.13.3",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
     "supertest": "^7.3.2",
     "tsx": "^4.20.5",
     "typescript": "~5.9.2",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
   }
 }
