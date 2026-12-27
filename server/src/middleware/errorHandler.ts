@@ -3,11 +3,7 @@ import { AppError } from '../utils/AppError'
 
 // express.json() marks the error it throws for a malformed body with this type.
 function isInvalidJsonError(err: unknown): boolean {
-  return (
-    err instanceof Error &&
-    'type' in err &&
-    err.type === 'entity.parse.failed'
-  )
+  return err instanceof Error && 'type' in err && err.type === 'entity.parse.failed'
 }
 
 /**
@@ -16,12 +12,7 @@ function isInvalidJsonError(err: unknown): boolean {
  * Express recognises an error handler by its four parameters, so keep all
  * four. Express 5 also sends rejected promises from async handlers here.
  */
-export function errorHandler(
-  err: unknown,
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
+export function errorHandler(err: unknown, req: Request, res: Response, next: NextFunction) {
   // The response has already started, so we can't send a new one.
   // Express's default handler closes the connection.
   if (res.headersSent) {

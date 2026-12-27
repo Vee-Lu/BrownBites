@@ -18,7 +18,9 @@ export function LocationCard({ location, selected, onSelect }: LocationCardProps
           : 'border-line bg-paper text-seal hover:-translate-y-0.5 hover:border-brass hover:shadow-md'
       }`}
     >
-      <span className={`text-xs font-semibold tracking-[0.16em] uppercase ${selected ? 'text-brass' : 'text-cardinal'}`}>
+      <span
+        className={`text-xs font-semibold tracking-[0.16em] uppercase ${selected ? 'text-brass' : 'text-cardinal'}`}
+      >
         Dining hall
       </span>
       <span className="mt-3 font-display text-2xl leading-tight">{location.name}</span>

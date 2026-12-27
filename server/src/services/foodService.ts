@@ -1,5 +1,5 @@
-import { getFoodsByMenuId } from "../repositories/foodRepository";
+import { getFoodsByMenuId } from '../repositories/foodRepository'
 
 export async function fetchFoodsByMenuId(menuId: number) {
-    return await getFoodsByMenuId(menuId);
+  return await getFoodsByMenuId(menuId)
 }

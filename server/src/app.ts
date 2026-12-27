@@ -21,10 +21,10 @@ app.use(currentUser) // before the routes, so handlers can read req.userId
 
 app.use('/api/v1', healthRouter)
 app.use('/api/v1/dining-locations', diningLocationRoutes)
-app.use('/api/v1/dining-locations', menuRoutes);
-app.use('/api/v1/menus', foodRoutes);
+app.use('/api/v1/dining-locations', menuRoutes)
+app.use('/api/v1/menus', foodRoutes)
 
-app.use(notFound)     // after all routes: only reached when none matched
+app.use(notFound) // after all routes: only reached when none matched
 app.use(errorHandler) // last: the four-argument error handler
 
 export default app

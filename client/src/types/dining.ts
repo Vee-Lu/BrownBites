@@ -1,4 +1,4 @@
 export interface DiningLocation {
-    id: number;
-    name: string;
+  id: number
+  name: string
 }

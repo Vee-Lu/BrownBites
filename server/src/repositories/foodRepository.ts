@@ -1,4 +1,4 @@
-import pool from "../config/database";
+import pool from '../config/database'
 
 /**
  * Retrieves food items info for a given menu ID from the database, joining with the menu_items table
@@ -6,8 +6,8 @@ import pool from "../config/database";
  * @returns An array of food items for the given menu
  */
 export async function getFoodsByMenuId(menuId: number) {
-    const result = await pool.query (
-        `SELECT 
+  const result = await pool.query(
+    `SELECT 
             f.name, 
             f.serving_size, 
             f.calories, 
@@ -17,8 +17,8 @@ export async function getFoodsByMenuId(menuId: number) {
         FROM food_items f
         JOIN menu_items mi ON f.id = mi.food_item_id
         WHERE mi.menu_id = $1`,
-        [menuId]
-    );
+    [menuId],
+  )
 
-    return result.rows;
+  return result.rows
 }

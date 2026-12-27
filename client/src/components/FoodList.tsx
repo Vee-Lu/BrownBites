@@ -19,11 +19,15 @@ export function FoodList({ menu, foods, status, error }: FoodListProps) {
             Foods
           </h2>
           <p className="mt-1 text-sm text-ink/70">
-            {menu ? `${menu.meal_type} nutrition for one posted serving.` : 'Select a meal to see its foods.'}
+            {menu
+              ? `${menu.meal_type} nutrition for one posted serving.`
+              : 'Select a meal to see its foods.'}
           </p>
         </div>
         {status === 'ready' && foods.length > 0 ? (
-          <p className="text-sm font-medium text-ink/60">{foods.length === 1 ? '1 item' : `${foods.length} items`}</p>
+          <p className="text-sm font-medium text-ink/60">
+            {foods.length === 1 ? '1 item' : `${foods.length} items`}
+          </p>
         ) : null}
       </div>
 
@@ -32,7 +36,10 @@ export function FoodList({ menu, foods, status, error }: FoodListProps) {
         <StatusMessage tone="error" title="Foods could not be loaded" detail={error ?? undefined} />
       ) : null}
       {status === 'idle' ? (
-        <StatusMessage title="No meal selected" detail="Choose a date and meal type to see the foods on that menu." />
+        <StatusMessage
+          title="No meal selected"
+          detail="Choose a date and meal type to see the foods on that menu."
+        />
       ) : null}
       {status === 'ready' && foods.length === 0 ? (
         <StatusMessage
@@ -69,8 +76,12 @@ function FoodCard({ food }: { food: FoodItem }) {
           </p>
         </div>
         <p className="sm:text-right">
-          <span className="font-display text-3xl leading-none text-cardinal">{formatNutrition(food.calories)}</span>
-          <span className="mt-1 block text-xs font-semibold tracking-[0.14em] text-ink/50 uppercase">Calories</span>
+          <span className="font-display text-3xl leading-none text-cardinal">
+            {formatNutrition(food.calories)}
+          </span>
+          <span className="mt-1 block text-xs font-semibold tracking-[0.14em] text-ink/50 uppercase">
+            Calories
+          </span>
         </p>
       </div>
 
@@ -82,15 +93,14 @@ function FoodCard({ food }: { food: FoodItem }) {
 
       {total > 0 ? (
         <div className="mt-4">
-          <div
-            className="flex h-2 overflow-hidden rounded-full bg-line"
-            aria-hidden="true"
-          >
+          <div className="flex h-2 overflow-hidden rounded-full bg-line" aria-hidden="true">
             <span className="bg-cardinal" style={{ width: `${(protein / total) * 100}%` }} />
             <span className="bg-brass" style={{ width: `${(carbs / total) * 100}%` }} />
             <span className="bg-seal" style={{ width: `${(fat / total) * 100}%` }} />
           </div>
-          <p className="mt-2 text-xs text-ink/55">Macro mix by grams. Protein, carbohydrates, then fat.</p>
+          <p className="mt-2 text-xs text-ink/55">
+            Macro mix by grams. Protein, carbohydrates, then fat.
+          </p>
         </div>
       ) : null}
     </article>
