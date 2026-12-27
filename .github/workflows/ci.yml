@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   server:
-    name: Server (type check and tests)
+    name: Server (lint, type check and tests)
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -48,12 +48,14 @@ jobs:
           cache: npm
           cache-dependency-path: server/package-lock.json
       - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
       - run: npm run typecheck
       - run: npm run migrate:test
       - run: npm test
 
   client:
-    name: Client (type check and build)
+    name: Client (lint, type check and build)
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -69,4 +71,6 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
       - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
       - run: npm run build

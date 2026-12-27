@@ -1,10 +1,10 @@
 # BrownBites: Current State
 
-Last updated: 2026-12-26 (1d).
+Last updated: 2026-12-27 (1e).
 
 ## Current phase
 
-Phase 1 (backend foundation). Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PRs #5, #6). Task 1d (tests and CI): done (PR #7). Next task: **1e, linting and formatting**, done fully by Claude in a separate session (`docs/ROADMAP.md`).
+Phase 1 (backend foundation) is complete. Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PRs #5, #6). Task 1d (tests and CI): done (PR #7). Task 1e (linting and formatting): done. Next task: **2a, seed script** (`docs/ROADMAP.md`).
 
 ## What works
 
@@ -21,7 +21,8 @@ A read-only dining browser.
 - Current user: `currentUser` middleware sets `req.userId = 1` on every request. No endpoint uses it yet.
 - Server tests (Vitest + Supertest, `server/tests/`), run from `server/` with `npm test` or `npm run test:watch`. They use the `brownbites_test` database from `server/.env.test` (`npm run migrate:test` applies migrations to it). `tests/globalSetup.ts` stops the run if the connected database has any other name. Test files run one at a time because they share the database.
 - `npm run typecheck` in `server/` covers `src` and `tests` (`tsconfig.test.json`); `npm run build` compiles only `src`.
-- CI (`.github/workflows/ci.yml`), on every push and pull request: server type check, migrations on an empty PostgreSQL 17, and tests; client type check and build.
+- CI (`.github/workflows/ci.yml`), on every push and pull request: server lint, format check, type check, migrations on an empty PostgreSQL 17, and tests; client lint, format check, type check and build.
+- Linting and formatting, run from `client/` or `server/`: `npm run lint`, `npm run format` (rewrites files), `npm run format:check`. Two React rules are off for `useDiningBrowser.ts` only, until 3c.
 
 ## API endpoints
 
@@ -56,7 +57,7 @@ Corrections to the previous version of this file: `food_items.id` is an identity
 
 ## Not started
 
-Meal logging, goals, users, routing, seed data, linting, Brown ingestion, deployment, authentication, AI.
+Meal logging, goals, users, routing, seed data, Brown ingestion, deployment, authentication, AI.
 
 ## Known issues
 
@@ -66,6 +67,7 @@ Tracked with their fix phase in `docs/ROADMAP.md` ("Known issues and when they a
 
 | Date | Check | Result |
 | --- | --- | --- |
+| 2026-12-27 | Linting and formatting (1e) | `npm run lint` and `npm run format:check` pass in both folders, also after `npm ci` in a clean copy; server type check and 5 tests pass; client build passes; `npm run migrate:test` prints "Nothing to migrate."; a deliberate lint error and a deliberate formatting error each made the matching check exit 1 in both folders. Not yet run on GitHub |
 | 2026-12-26 | Tests and CI (1d) | `npm test`: 5 passed; `npm run typecheck` passes; breaking the app five ways (no `ORDER BY`, no upper id limit, no integer check, no `notFound`, no JSON branch) made exactly the matching test fail each time; pointing the tests at `brownbites` stops the run; the CI commands pass in a clean copy without `.env` files. CI passed on GitHub for the push, PR #7 and the merge to `main` |
 | 2026-12-22 | 1c follow-ups | `tsc --noEmit` passes; over HTTP: malformed JSON body 400, out-of-range id 400 on all three `:id` endpoints, 2147483647 is accepted (404, no such location), valid ids still 200; an unexpected error still returns the generic 500 |
 | 2026-12-22 | Errors and current user (1c) | `tsc --noEmit` passes; over HTTP: unknown route 404, `/dining-locations/abc` 400, `/dining-locations/999` 404, out-of-range id 500 with a generic message and the full error only in the server log, all as `{ success: false, error }`; all five existing endpoints still return 200 with data; `req.userId` is 1 in a temporary route on the real app |

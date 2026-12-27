@@ -71,7 +71,11 @@ npm run migrate:test
 
 Then run them with `npm test`, or `npm run test:watch` to rerun on every save. After adding a migration, run `npm run migrate:test` again. The tests refuse to run against any other database.
 
-GitHub Actions runs the type checks and tests on every push and pull request (`.github/workflows/ci.yml`).
+## Linting and formatting
+
+In `client/` or `server/`: `npm run lint` (ESLint), `npm run format` (Prettier, rewrites files) and `npm run format:check` (reports only). Prettier's settings are in `.prettierrc.json` at the repo root.
+
+GitHub Actions runs linting, format checks, type checks and tests on every push and pull request (`.github/workflows/ci.yml`).
 
 ## Working with Claude and other agents
 

@@ -10,7 +10,6 @@
  */
 import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
-import type { PoolClient } from 'pg'
 import pool from '../config/database'
 
 // src/scripts → src → server → repo root, then database/migrations.
@@ -167,4 +166,4 @@ async function main(): Promise<void> {
   }
 }
 
-main()
+void main()

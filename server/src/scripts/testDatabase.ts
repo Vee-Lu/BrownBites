@@ -21,4 +21,4 @@ async function testDatabase() {
   }
 }
 
-testDatabase()
+void testDatabase()
