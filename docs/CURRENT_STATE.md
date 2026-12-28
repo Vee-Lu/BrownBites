@@ -4,7 +4,7 @@ Last updated: 2026-12-27 (1e).
 
 ## Current phase
 
-Phase 1 (backend foundation) is complete. Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PRs #5, #6). Task 1d (tests and CI): done (PR #7). Task 1e (linting and formatting): done (PR #9). Next task: **2a, seed script** (`docs/ROADMAP.md`).
+Phase 1 (backend foundation) is complete. Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PRs #5, #6). Task 1d (tests and CI): done (PR #7). Task 1e (linting and formatting): done (PR #9). Next task: **2b, Brown dining site investigation**, then 2c and 2a (`docs/ROADMAP.md`).
 
 ## What works
 

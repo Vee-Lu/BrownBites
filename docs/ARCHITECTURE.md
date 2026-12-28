@@ -113,6 +113,7 @@ Newest first. One line each: date, decision, reason.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-28 | Phase 2 order is 2b → 2c → 2a | The seed inserts the built-in user, and `users` only exists after 2c; seeding before 2c would be rewritten |
 | 2026-12-27 | `react-hooks/refs` and `react-hooks/set-state-in-effect` are off for `useDiningBrowser.ts` only, until 3c | The hook writes refs during render and sets state in effects; TanStack Query replaces that logic in Phase 3, so rewriting it now is wasted risk |
 | 2026-12-27 | Server ESLint: `recommended` plus the two promise rules, not the full type-checked preset | Catches a forgotten `await`; the full preset mostly reports untyped query rows |
 | 2026-12-27 | ESLint and Prettier per package, one shared `.prettierrc.json` (no semicolons, single quotes, 100 columns) | There is no root package; the settings match how most of the code was already written |
