@@ -34,9 +34,8 @@ Plan globally, build one task at a time. Each task ends with verification, a `CU
 
 ## Phase 2: Data model
 
-- [ ] **2a. Seed script** (You)
-  - Built-in user plus realistic sample dining data; safe to run repeatedly.
-  - Fixes: no seed data.
+Order: 2b → 2c → 2a. The seed needs the `users` table and the final schema from 2c.
+
 - [ ] **2b. Brown dining site investigation** (Together, no code)
   - How https://menus.dining.brown.edu/ loads menus and nutrition (HTML, embedded JSON, API, JS rendering); terms and `robots.txt`; stable IDs; which nutrients, allergens, and dietary labels (incl. halal, kosher) are published; how far back history goes; how café-style locations like Andrews Commons structure meals; tool choice (fetch, HTML parser, Firecrawl, browser automation).
   - Output: `docs/DATA_INGESTION.md`, decisions on extra nutrients, labels, and the fallback food key.
@@ -44,6 +43,9 @@ Plan globally, build one task at a time. Each task ends with verification, a `CU
   - Per `docs/DATABASE_DESIGN.md`: nullable nutrients + fiber, source keys, unique/check constraints, delete rules and indexes, `users`, `meal_entries`, `user_goals`. Foods API returns `id` and fiber.
   - Tests (You), moved from 1d: `/dining-locations/:id` (200, 404), `/dining-locations/:id/menus`, `/menus/:id/foods`.
   - Fixes: duplicates; stable food IDs; missing vs zero; fiber; schema drift.
+- [ ] **2a. Seed script** (You)
+  - Built-in user plus realistic sample dining data, written against the final 2c schema; safe to run repeatedly.
+  - Fixes: no seed data.
 
 ## Phase 3: Frontend restructure (Claude)
 
