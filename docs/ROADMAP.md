@@ -36,11 +36,11 @@ Plan globally, build one task at a time. Each task ends with verification, a `CU
 
 Order: 2b → 2c → 2a. The seed needs the `users` table and the final schema from 2c.
 
-- [ ] **2b. Brown dining site investigation** (Together, no code)
+- [x] **2b. Brown dining site investigation** (Together, no code)
   - How https://menus.dining.brown.edu/ loads menus and nutrition (HTML, embedded JSON, API, JS rendering); terms and `robots.txt`; stable IDs; which nutrients, allergens, and dietary labels (incl. halal, kosher) are published; how far back history goes; how café-style locations like Andrews Commons structure meals; tool choice (fetch, HTML parser, Firecrawl, browser automation).
   - Output: `docs/DATA_INGESTION.md`, decisions on extra nutrients, labels, and the fallback food key.
 - [ ] **2c. Schema migrations 005+** (You)
-  - Per `docs/DATABASE_DESIGN.md`: nullable nutrients + fiber, source keys, unique/check constraints, delete rules and indexes, `users`, `meal_entries`, `user_goals`. Foods API returns `id` and fiber.
+  - Per `docs/DATABASE_DESIGN.md`: nullable nutrients + fiber, sodium, sugars, saturated fat; `nutrition_incomplete`; allergens and dietary labels; `station` in the `menu_items` key; source keys, unique/check constraints, delete rules and indexes, `users`, `meal_entries`, `user_goals`. Foods API returns `id` and fiber.
   - Tests (You), moved from 1d: `/dining-locations/:id` (200, 404), `/dining-locations/:id/menus`, `/menus/:id/foods`.
   - Fixes: duplicates; stable food IDs; missing vs zero; fiber; schema drift.
 - [ ] **2a. Seed script** (You)
@@ -74,7 +74,9 @@ Order: 2b → 2c → 2a. The seed needs the `users` table and the final schema f
 ## Phase 7: Brown ingestion (You)
 
 - [ ] **7a.** Extract → transform → load script (`npm run ingest -- --date`), idempotent upserts in a transaction, run summary, values checked against the source, never invents missing values.
-- [ ] **7b.** Daily run on the developer's Mac (cron or launchd), ingesting today and the next few days.
+  - Before starting: Vincent asks Brown Dining or OIT for permission to request the menu API (`esb-level1.brown.edu`) once a day. Its `robots.txt` could not be read (2b).
+  - Also before starting: confirm every **Recheck** item in `docs/DATA_INGESTION.md` in term time, especially Andrews Commons and the other cafés.
+- [ ] **7b.** Daily run on the developer's Mac (cron or launchd), ingesting every date in the feed (7 days when checked).
   - Fixes: no real data; historical menus only exist if captured daily.
 
 **→ MVP complete.**

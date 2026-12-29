@@ -15,12 +15,13 @@ No session remembers earlier sessions. Decisions and progress live in these file
 | `docs/PROJECT_SPEC.md` | Product behaviour, MVP scope, pages and flows |
 | `docs/ARCHITECTURE.md` | Structure, conventions, and the Decisions log (the "why") |
 | `docs/DATABASE_DESIGN.md` | Any schema, migration, or SQL task |
+| `docs/DATA_INGESTION.md` | Brown data: ingestion, and schema for Brown foods and menus |
 | `docs/WORKFLOW.md` | How Project threads and Code sessions divide the work |
 | `docs/design/*.png` | UI mockups, for frontend tasks |
 
 Folder rules load automatically when you work in that folder: `client/CLAUDE.md`, `server/CLAUDE.md`, `database/CLAUDE.md`.
 
-Docs not written yet (create them when their roadmap phase starts, not before): `docs/UI_DESIGN.md` (Phase 3), `docs/API_SPEC.md` (Phase 4), `docs/DATA_INGESTION.md` (Phase 2b).
+Docs not written yet (create them when their roadmap phase starts, not before): `docs/UI_DESIGN.md` (Phase 3), `docs/API_SPEC.md` (Phase 4).
 
 ## Task loop
 

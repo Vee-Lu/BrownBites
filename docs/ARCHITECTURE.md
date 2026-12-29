@@ -113,6 +113,16 @@ Newest first. One line each: date, decision, reason.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-28 | Allergens and dietary labels are `text[]` columns, not tables | They are short codes copied from Brown; arrays need no joins and still filter easily |
+| 2026-12-28 | Entry snapshots include sodium, sugars, saturated fat, and `nutrition_incomplete`; goals do not | Food rows are updated in place, so uncopied values are lost; goal columns are easy to add later |
+| 2026-12-28 | Permission from Brown Dining or OIT before 7a | The menu API's `robots.txt` could not be read and no terms cover automated access |
+| 2026-12-28 | Ingest with plain `fetch`; no HTML parser, Firecrawl, or browser automation | Menus and nutrition are both served as JSON |
+| 2026-12-28 | Food `source_key` is one text key, type plus ID (`recipe:619`); no fallback key | Brown looks foods up by type and ID; keeps Brown's ID format out of the schema |
+| 2026-12-28 | Store sodium, sugars, and saturated fat besides the five core nutrients | Brown publishes them, and they are commonly tracked |
+| 2026-12-28 | Keep Brown's numbers when nutrition is incomplete, and set `nutrition_incomplete` | Brown counts some unknown ingredients as zero; the flag warns users without inventing or discarding data |
+| 2026-12-28 | Brown ingredients are stored per 100 g | Brown gives no portion values for them, and their portion size is not a serving |
+| 2026-12-28 | `station` column on `menu_items`, part of its primary key | A menu has about 80 items; the same food can be at two stations; station names vary by day |
+| 2026-12-28 | Keep a raw JSON copy of every menu response, ignored by Git | Brown keeps no past menus, so a parsing bug could otherwise lose data for good |
 | 2026-12-28 | Phase 2 order is 2b → 2c → 2a | The seed inserts the built-in user, and `users` only exists after 2c; seeding before 2c would be rewritten |
 | 2026-12-27 | `react-hooks/refs` and `react-hooks/set-state-in-effect` are off for `useDiningBrowser.ts` only, until 3c | The hook writes refs during render and sets state in effects; TanStack Query replaces that logic in Phase 3, so rewriting it now is wasted risk |
 | 2026-12-27 | Server ESLint: `recommended` plus the two promise rules, not the full type-checked preset | Catches a forgotten `await`; the full preset mostly reports untyped query rows |
