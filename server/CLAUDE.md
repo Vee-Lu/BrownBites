@@ -48,4 +48,4 @@ Vitest + Supertest against a separate `brownbites_test` database. Never run test
 
 ## Scraping
 
-Respect Brown's terms and `robots.txt`, keep request rates low, verify extracted values against the source, and never invent missing values. See `docs/DATA_INGESTION.md` once it exists.
+Respect Brown's terms and `robots.txt`, keep request rates low, verify extracted values against the source, and never invent missing values. See `docs/DATA_INGESTION.md`.

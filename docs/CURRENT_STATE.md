@@ -1,10 +1,10 @@
 # BrownBites: Current State
 
-Last updated: 2026-12-27 (1e).
+Last updated: 2026-12-28 (2b).
 
 ## Current phase
 
-Phase 1 (backend foundation) is complete. Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PRs #5, #6). Task 1d (tests and CI): done (PR #7). Task 1e (linting and formatting): done (PR #9). Next task: **2b, Brown dining site investigation**, then 2c and 2a (`docs/ROADMAP.md`).
+Phase 2 (data model) is in progress; Phase 1 (backend foundation) is complete. Task 1a (migration runner): done (PRs #2, #3). Task 1b (pg type parsing): done (PR #4). Task 1c (errors and current user): done (PRs #5, #6). Task 1d (tests and CI): done (PR #7). Task 1e (linting and formatting): done (PR #9). Task 2b (Brown dining site investigation): done (PR #12); findings in `docs/DATA_INGESTION.md`. Next task: **2c, schema migrations 005+**, then 2a (`docs/ROADMAP.md`).
 
 ## What works
 
@@ -67,6 +67,7 @@ Tracked with their fix phase in `docs/ROADMAP.md` ("Known issues and when they a
 
 | Date | Check | Result |
 | --- | --- | --- |
+| 2026-12-28 | Brown site investigation (2b, research only) | Winter break: only Verney-Woolley had menus. Read 7 days of menus (609 rows, 164 foods) from Brown's own page in a browser, and nutrition for 5 foods. Not verified: plain `fetch` on the menu API, café menus, and ID stability across semesters |
 | 2026-12-27 | Linting and formatting (1e) | `npm run lint` and `npm run format:check` pass in both folders, also after `npm ci` in a clean copy; server type check and 5 tests pass; client build passes; `npm run migrate:test` prints "Nothing to migrate."; a deliberate lint error and a deliberate formatting error each made the matching check exit 1 in both folders. CI passed on GitHub for PR #9 and the merge to `main` |
 | 2026-12-26 | Tests and CI (1d) | `npm test`: 5 passed; `npm run typecheck` passes; breaking the app five ways (no `ORDER BY`, no upper id limit, no integer check, no `notFound`, no JSON branch) made exactly the matching test fail each time; pointing the tests at `brownbites` stops the run; the CI commands pass in a clean copy without `.env` files. CI passed on GitHub for the push, PR #7 and the merge to `main` |
 | 2026-12-22 | 1c follow-ups | `tsc --noEmit` passes; over HTTP: malformed JSON body 400, out-of-range id 400 on all three `:id` endpoints, 2147483647 is accepted (404, no such location), valid ids still 200; an unexpected error still returns the generic 500 |

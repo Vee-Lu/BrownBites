@@ -30,10 +30,14 @@ Confirmed issues:
   menus            + UNIQUE (dining_location_id, menu_date, meal_type)
   food_items       + source ('brown' | 'custom'), source_key, created_by_user_id,
                    + fiber_g; all nutrients nullable
-  menu_items       + ON DELETE rules, index on food_item_id
+                   + sodium_mg, sugars_g, saturated_fat_g (nullable), nutrition_incomplete,
+                   + allergens text[], dietary_labels text[] (nullable)
+  menu_items       + station (not null), PRIMARY KEY (menu_id, station, food_item_id),
+                   + ON DELETE rules, index on food_item_id
 ★ meal_entries     id, user_id, entry_date, meal_slot, servings,
                    food_item_id, menu_id,
-                   snapshot: food_name, serving_size, calories, protein_g, carbs_g, fat_g, fiber_g (per serving),
+                   snapshot: food_name, serving_size, calories, protein_g, carbs_g, fat_g, fiber_g,
+                   sodium_mg, sugars_g, saturated_fat_g (per serving), nutrition_incomplete,
                    created_at, updated_at
 ★ user_goals       id, user_id, effective_from, calories, protein_g, carbs_g, fat_g, fiber_g, created_at
 ```
@@ -48,19 +52,21 @@ users 1─* user_goals
 users 1─* food_items (custom foods only)
 ```
 
-Extra nutrients (sodium, sugar, saturated fat…) and allergen/dietary labels (including halal, kosher) are added only for what Brown actually publishes, decided after the investigation in roadmap task 2b.
+Extra nutrients and labels follow what Brown publishes (`docs/DATA_INGESTION.md`). Snapshots copy the extra nutrients and `nutrition_incomplete`; `user_goals` keeps calories and the four core nutrients.
+
+`allergens` and `dietary_labels` hold Brown's values as published. `NULL` means unknown (custom foods); an empty array means Brown listed none. Neither means "safe".
 
 ## Design rules
 
 ### Stable identifiers
 
-Our integer `id` is the key every table references. Brown's identifier is stored as `source_key` and used only to recognise a food or location on later ingestion runs. Never match foods by name (many foods share names like "Rice"). If Brown has no stable ID, a fallback key is chosen in task 2b.
+Our integer `id` is the key every table references. Brown's identifier is stored as `source_key` and used only to recognise a food or location on later ingestion runs. Never match foods by name (many foods share names like "Rice"). A Brown food's `source_key` is its type plus ID, e.g. `recipe:619`; a location's is Brown's `locationId`, e.g. `SHRP`. There is no fallback key: an item without an ID is skipped and reported.
 
 ### Duplicate prevention and idempotent ingestion
 
 - `UNIQUE (dining_location_id, menu_date, meal_type)` on `menus`.
-- `UNIQUE (source, source_key)` on `food_items` for Brown foods.
-- `PRIMARY KEY (menu_id, food_item_id)` on `menu_items` (exists).
+- `UNIQUE (source, source_key)` on `food_items` for Brown foods, plus a `CHECK` that Brown foods have a `source_key` and custom foods do not (`UNIQUE` allows repeated `NULL`s).
+- `PRIMARY KEY (menu_id, station, food_item_id)` on `menu_items`, replacing (`menu_id`, `food_item_id`): the same food can be at two stations on one menu.
 - `source_key` unique on `dining_locations`.
 - Ingestion uses `INSERT … ON CONFLICT … DO UPDATE` inside a transaction, so running it twice gives the same result as once.
 
@@ -68,17 +74,19 @@ Our integer `id` is the key every table references. Brown's identifier is stored
 
 `NULL` means unknown, `0` means a real zero. Nutrient columns are nullable everywhere (foods, snapshots, goals). `SUM` skips `NULL`; the day summary also counts entries with unknown values so the UI can warn. In goals, `NULL` means "not tracked".
 
+Brown sometimes counts an ingredient with unknown nutrition as zero, so a total can be too low. Those foods keep Brown's numbers and get `nutrition_incomplete = true`, so the UI can warn.
+
 ### Nutrition snapshots
 
-Logging copies the food's name, serving size, and per-serving nutrients into the entry. Totals are `servings × snapshot`. When Brown corrects a food, the food row is updated in place; past entries keep their snapshot. Old menus show the food's current values (accepted trade-off; no food version history in the MVP).
+Logging copies the food's name, serving size, per-serving nutrients, and `nutrition_incomplete` into the entry. Totals are `servings × snapshot`. When Brown corrects a food, the food row is updated in place; past entries keep their snapshot. Old menus show the food's current values (accepted trade-off; no food version history in the MVP).
 
 ### Servings
 
-`servings NUMERIC(6,2)` with `CHECK (servings > 0)`. Serving sizes stay as Brown's text (e.g. "4 oz"); gram-based portions are post-MVP. Store exact values; round only for display.
+`servings NUMERIC(6,2)` with `CHECK (servings > 0)`. Serving sizes stay as Brown's text (e.g. "4 oz"), except Brown ingredients, which have only per-100 g values and are stored as "100 g". Gram-based portions are post-MVP. Store exact values; round only for display.
 
 ### Meals
 
-- `menus.meal_type`: Brown's label (Breakfast, Brunch, Lunch, Dinner, …): when Brown served it.
+- `menus.meal_type`: Brown's label (Breakfast, Brunch, Lunch, Dinner, All Day, …): when Brown served it. Free text, no `CHECK` list.
 - `meal_entries.meal_slot`: when the user ate it; `CHECK (meal_slot IN ('breakfast','lunch','dinner','snack'))`.
 - They are independent. The same food can be on many menus and logged in any slot any number of times. There is no separate `meals` table.
 
@@ -109,4 +117,4 @@ Every personal row (`meal_entries`, `user_goals`, custom `food_items`) has a `us
 - Numbered files in `database/migrations/`, applied in order by `npm run migrate` (task 1a), recorded in `schema_migrations`.
 - 001–004 are recorded as a baseline (already applied by hand).
 - Never edit an applied migration; add the next number.
-- Planned (task 2c, exact split decided then): nullable nutrients + fiber; source keys; unique and check constraints; delete rules and indexes; `users`; `meal_entries`; `user_goals`.
+- Planned (task 2c, exact split decided then): nullable nutrients + fiber, sodium, sugars, saturated fat; `nutrition_incomplete`; allergens and dietary labels; `station` and the new `menu_items` key; source keys; unique and check constraints; delete rules and indexes; `users`; `meal_entries`; `user_goals`.

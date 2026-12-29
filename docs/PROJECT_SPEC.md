@@ -20,7 +20,7 @@ In scope:
 - Food search across Brown dining foods and custom foods.
 - Calories, protein, carbohydrates, fat, and fiber. Missing values show as "—", never 0.
 - Goals for calories and those four nutrients, with history (each day is measured against the goal active that day).
-- Allergen and dietary labels (including halal and kosher) **only where Brown Dining publishes them**. Scope confirmed after the Brown site investigation (roadmap 2b).
+- Allergen and dietary labels (including halal and kosher) **only where Brown Dining publishes them**. Brown's site supports vegetarian, vegan, halal, kosher, and fried in shared oil, plus allergens (`docs/DATA_INGESTION.md`).
 - Brown menu ingestion, run daily (on the developer's Mac until deployment).
 - A single built-in user. Every personal row still has a `user_id`, so accounts can be added later without a schema rewrite.
 
@@ -111,11 +111,12 @@ All three end at Food Details.
 ## Meal mapping
 
 - A logged entry's meal (`meal_slot`) is chosen by the user and is one of breakfast, lunch, dinner, snack.
-- Brown's menu meal types are separate. Logging from a Brunch menu defaults to Lunch; the user can change it.
+- Brown's menu meal types are separate. Logging from a Brunch menu defaults to Lunch; the user can change it. An All Day menu has no default; the user picks the meal.
 - The same food can be logged in any meal, any number of times.
 
 ## Data rules
 
 - Nutrition comes only from Brown Dining or from the user's custom foods. Never estimate or invent missing values.
-- Allergen and dietary labels appear only when Brown publishes them; missing means "not labelled", never "safe".
+- Allergen and dietary labels appear only when Brown publishes them; missing means "not labelled", never "safe". Say that Brown does not carry over manufacturers' "may contain" warnings.
+- Warn when a food's nutrition is flagged incomplete: Brown's totals can be too low.
 - Show a footer note that nutrition data comes from Brown Dining and is not medical advice.
